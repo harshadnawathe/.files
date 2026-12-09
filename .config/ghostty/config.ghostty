@@ -71,8 +71,9 @@ window-padding-balance = true
 window-padding-color = extend
 
 # Closing a window detaches tmux, it does not end anything: default-command
-# re-attaches to session __, detach-on-destroy is off, and continuum is
-# restoring. The confirmation prompt guards against a loss that cannot happen.
+# re-attaches to session __ and detach-on-destroy is off. The confirmation
+# prompt guards against a loss that cannot happen. (A reboot still ends every
+# session: there is no resurrect/continuum, on purpose.)
 confirm-close-surface = false
 
 # The transient "80x24" overlay on every resize. tmux redraws its own status
@@ -88,67 +89,37 @@ copy-on-select = clipboard
 
 # Key bindings
 #
-# Every binding below is `text:` -- it types raw bytes into the terminal
-# rather than invoking a Ghostty action. \x01 is C-a, the tmux prefix set in
-# ../tmux/tmux.conf, so each one is "send the prefix, then a tmux key".
+# tmux owns the keyboard; Ghostty only passes cmd+1..9 through as prefix + N
+# (\x01 is C-a, the prefix in ../tmux/conf.d/10-options.conf -- changing it
+# there breaks these silently).
 #
-# Two consequences worth knowing:
+# Both forms of each digit: Ghostty's defaults bind the physical key
+# (digit_N) to goto_tab, which outranks a plain `cmd+N`, and the character
+# form keeps the binding on layouts where the digit row is not unshifted.
 #
-#   1. Changing `set -g prefix` in tmux.conf silently breaks all of them.
-#      They carry no reference back to it; this comment is the only link.
-#   2. They fire regardless of context, including inside copy-mode or nvim,
-#      because Ghostty has no idea what is running.
-#
-# The splits/tabs here are tmux's, not Ghostty's, which is why none of these
-# use Ghostty's own new_split / new_tab actions.
+# Ghostty's own tab/split/close keys are unbound: with tmux inside, they
+# would open native tabs and splits that tmux cannot see.
 
-# New pane
-keybind = cmd+t=text:\x01c
-keybind = cmd+x=text:\x01x
-
-# Split Panes
-keybind = cmd+d=text:\x01|
-keybind = cmd+shift+d=text:\x01-
-
-# Close window
-keybind = cmd+w=text:\x01&
-
-# Pane navigation
-keybind = cmd+left=text:\x01h
-keybind = cmd+right=text:\x01l
-keybind = cmd+up=text:\x01k
-keybind = cmd+down=text:\x01j
-
-# Window navigation
-keybind = cmd+[=text:\x01p
-keybind = cmd+]=text:\x01n
-keybind = cmd+\=text:\x01a
+keybind = cmd+t=unbind
+keybind = cmd+d=unbind
+keybind = cmd+shift+d=unbind
+keybind = cmd+w=unbind
 
 keybind = cmd+1=text:\x011
+keybind = cmd+digit_1=text:\x011
 keybind = cmd+2=text:\x012
+keybind = cmd+digit_2=text:\x012
 keybind = cmd+3=text:\x013
+keybind = cmd+digit_3=text:\x013
 keybind = cmd+4=text:\x014
+keybind = cmd+digit_4=text:\x014
 keybind = cmd+5=text:\x015
+keybind = cmd+digit_5=text:\x015
 keybind = cmd+6=text:\x016
+keybind = cmd+digit_6=text:\x016
 keybind = cmd+7=text:\x017
+keybind = cmd+digit_7=text:\x017
 keybind = cmd+8=text:\x018
+keybind = cmd+digit_8=text:\x018
 keybind = cmd+9=text:\x019
-
-# Shift window
-keybind = cmd+shift+left=text:\x01<
-keybind = cmd+shift+right=text:\x01>
-
-# Session navigation
-keybind = cmd+shift+[=text:\x01(
-keybind = cmd+shift+]=text:\x01)
-keybind = cmd+shift+\=text:\x01S
-
-# Promotion
-keybind = cmd+/=text:\x01!
-keybind = cmd+shift+/=text:\x01@
-
-# Mark & move (Chords)
-keybind = cmd+.>m=text:\x01m
-keybind = cmd+.>-=text:\x01t-
-keybind = cmd+.>|=text:\x01t|
-keybind = cmd+.>@=text:\x01t@
+keybind = cmd+digit_9=text:\x019

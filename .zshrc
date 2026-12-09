@@ -41,6 +41,10 @@ VI_MODE_SET_CURSOR=true
 #
 # Statements are ordered as per the dependency requirements and overriding order
 
+# atuin owns ^R. Empty, not unset: fzf skips its ^R binding only when this is
+# set to "". Every other key is decided in conf.d/keybindings.zsh.
+FZF_CTRL_R_COMMAND=
+
 zinit wait"0a" lucid from"gh-r" as"null" sbin"fzf" \
   atclone"./fzf --zsh > fzf_init.zsh" \
   atpull"%atclone" src"fzf_init.zsh" nocompile'!' \
@@ -96,11 +100,11 @@ zinit wait"0c" lucid from"gh-r" as"null" bpick"*darwin_arm64*" sbin"carapace" \
   atload"zicdreplay" \
   for @carapace-sh/carapace-bin
 
+# Binary only: tv is the launcher for the sesh, cheat.sh and tldr popups.
+# No `tv init zsh` -- its ^T/^R bindings duplicated fzf-tab and atuin.
 zinit wait"0c" lucid from"gh-r" as"null" \
   bpick"*aarch64-apple-darwin.tar.gz" sbin"**/tv -> tv" \
-  atclone"./*/tv init zsh > tv_init.zsh; ./*/tv update-channels" \
-  atpull"%atclone" src"tv_init.zsh" nocompile'!' \
-  atload"zicdreplay" \
+  atclone"./*/tv update-channels" atpull"%atclone" \
   for @alexpasmantier/television
 
 zinit wait"0c" lucid from"gh-r" as"null" \

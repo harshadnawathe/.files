@@ -1,4 +1,4 @@
-# File picker: search by name, ctrl-w switches to searching contents with rg.
+# File picker (^T, bound in keybindings.zsh): search by name, ctrl-w switches to searching contents with rg.
 # --tmux stays out of FZF_DEFAULT_OPTS: obsidian_notes already runs in a popup.
 
 () {
@@ -43,10 +43,6 @@
     # {+1} not {1}: the widget force-appends -m, so multi-select must emit all.
     '--bind=enter:become(printf "%s\n" {+1})'
   )
-
-  # Ctrl-F rather than fzf's default Ctrl-T.
-  bindkey '^F' fzf-file-widget
-  bindkey -M viins '^F' fzf-file-widget
 
   export FZF_CTRL_T_COMMAND=$search_command
   # The @ matters: without it the join happens first and every space is escaped.

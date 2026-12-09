@@ -12,7 +12,7 @@ sort_order = [
 ]
 
 [default_session]
-preview_command = "ls {}"
+preview_command = "eza -T -L1 --icons=always --color=always {}"
 
 [[session]]
 name = "git config"

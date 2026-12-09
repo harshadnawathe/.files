@@ -6,45 +6,29 @@ for various applications I use on my MacBook.
 > [!NOTE]
 > Clone this repository to `~/.files` in your home directory.
 
-## Installation Steps
+## Installation
 
-Follow these steps in order to set up your environment on a new machine.
+On a new machine (or to repair an existing one; it is safe to re-run):
 
-### 1. Install Homebrew
 ```sh
-/bin/bash -c "\$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/harshadnawathe/.files/master/bootstrap.sh)"
 ```
 
-### 2. Install GNU Stow & Homebrew-File
-Install the required tools to manage your symlinks and packages.
-```sh
-brew install stow rcmdnk/file/brew-file
-```
+`bootstrap.sh` installs the Xcode Command Line Tools and Homebrew, clones this
+repo to `~/.files` (or fast-forwards it), creates real `~/.config`,
+`~/.local` and `~/.cache` directories, runs `stow`, runs `brew file install`
+and seeds Rectangle. Then open Ghostty (the first zsh start installs zinit and
+its plugins) and run `mise install`.
 
-### 3. Create Symbolic Links
-Navigate to your dotfiles directory and use `stow` to link your configurations (including your Brewfile to its default location at `~/.config/brewfile/Brewfile`).
-```sh
-cd ~/.files
-stow .
-```
+Real directories matter: if `~/.config` does not exist, stow links the whole
+directory to the repo and every app's state, tokens included, ends up inside
+it. The script converts such a link and moves the untracked entries out.
 
-### 4. Install Applications & Packages
-Run `brew-file` to read your newly symlinked Brewfile and install all your formulae and casks.
-```sh
-brew file install
-```
-
-### 5. Seed Rectangle
 Rectangle cannot be stowed: it treats `~/Library/Application Support/Rectangle/`
-as a one-shot inbox, and it refuses to load a config that is a symlink. Copy the
-config in by hand, then launch Rectangle and accept the prompt.
-```sh
-mkdir -p ~/Library/Application\ Support/Rectangle
-cp assets/rectangle/RectangleConfig.json ~/Library/Application\ Support/Rectangle/
-```
-Rectangle applies it, then renames it to `RectangleConfig<timestamp>.json` so it
-is not applied again. To capture new settings, export from Rectangle and
-overwrite `assets/rectangle/RectangleConfig.json`.
+as a one-shot inbox and refuses a config that is a symlink. The script copies
+`assets/rectangle/RectangleConfig.json` in once; Rectangle applies it and
+renames it. To capture new settings, export from Rectangle and overwrite that
+file.
 
 ## Managing Packages
 

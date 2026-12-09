@@ -26,7 +26,7 @@ zinit light-mode for zdharma-continuum/zinit-annex-bin-gem-node
 
 # starship
 zinit from"gh-r" as"null" sbin"starship" \
-  atclone"./starship init zsh > starship_init.zsh; ./starship completions zsh > _starship; zinit creinstall -q starship/starship" \
+  atclone"PATH=\$PWD:\$PATH ./starship init zsh > starship_init.zsh;./starship completions zsh > _starship; zinit creinstall -q starship/starship" \
   atpull"%atclone" src"starship_init.zsh" nocompile'!' \
   for @starship/starship
 

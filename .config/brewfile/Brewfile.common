@@ -18,7 +18,6 @@ brew gawk
 brew gh
 brew ghostscript
 brew ghq
-brew git
 brew git-delta
 brew gnu-sed
 brew gnupg

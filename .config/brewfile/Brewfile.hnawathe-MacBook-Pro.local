@@ -1,0 +1,20 @@
+
+# tap repositories and their packages
+
+tap homebrew/core
+brew aws-vault
+brew awscli
+brew colima
+brew docker-buildx
+brew glab
+brew yazi
+
+tap homebrew/cask
+cask microsoft-teams
+cask postman
+
+tap morantron/tmux-fingers
+
+tap raine/workmux
+
+tap rcmdnk/file

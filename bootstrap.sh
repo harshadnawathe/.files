@@ -121,6 +121,19 @@ step "Packages (brew file install)"
 export HOMEBREW_BREWFILE_ON_REQUEST=1
 HOSTNAME=${HOSTNAME:-$(hostname)}
 export HOSTNAME
+
+# Homebrew refuses formulae from untrusted taps. The trust list lives under
+# XDG_CONFIG_HOME, which .zshenv sets but this sh script never reads.
+export XDG_CONFIG_HOME="$HOME/.config"
+third_party_taps=$(
+  awk '$1 == "tap" && $2 !~ /^homebrew\// { print $2 }' \
+    "$DOTFILES"/.config/brewfile/Brewfile* | sort -u
+)
+if [ -n "$third_party_taps" ]; then
+  # shellcheck disable=SC2086 # one tap per word
+  brew trust --tap $third_party_taps
+fi
+
 brew list brew-file >/dev/null 2>&1 || brew install rcmdnk/file/brew-file
 brew file install
 

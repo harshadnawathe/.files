@@ -34,7 +34,8 @@ file.
 
 Packages live in `.config/brewfile/`:
 
-- `Brewfile.common` — shared by every machine.
+- `Brewfile` — shared by every machine; its `main` line hands writes to the
+  machine file below.
 - `Brewfile.<hostname>` — this machine only: things exclusive to it, plus
   anything still on trial.
 
@@ -52,4 +53,4 @@ brewfile-promote atuin carapace claude
 > Run `brew file install` immediately after `git pull`, before any other `brew`
 > command. `brew file init` prunes every Brewfile down to what is installed
 > here, so running it on a machine that is behind will delete the packages it
-> is missing from `Brewfile.common`.
+> is missing from the shared `Brewfile`.

@@ -2,5 +2,66 @@
 # Main file
 main ./Brewfile.$HOSTNAME
 
-# Additional files
-file ./Brewfile.common
+# tap repositories and their packages
+
+tap homebrew/core
+brew bat
+brew btop
+brew clang-format
+brew cmake
+brew coreutils
+brew docker
+brew docker-compose
+brew docker-credential-helper
+brew eza
+brew fd
+brew fswatch
+brew gawk
+brew gh
+brew ghostscript
+brew ghq
+brew git
+brew git-delta
+brew gnu-sed
+brew gnupg
+brew grpcurl
+brew imagemagick
+brew jq
+brew lazygit
+brew luarocks
+brew neovim
+brew parallel
+brew pngpaste
+brew pre-commit
+brew ripgrep
+brew sesh
+brew stow
+brew tlrc
+brew tmux
+brew tmux-fingers
+brew websocat
+brew wget
+brew workmux
+brew yq
+
+tap homebrew/cask
+cask caffeine
+cask firefox
+cask font-fira-code
+cask font-jetbrains-mono
+cask font-monaspace
+cask font-symbols-only-nerd-font
+cask ghostty
+cask google-chrome
+cask karabiner-elements
+cask notunes
+cask obsidian
+cask raycast
+cask rectangle
+
+tap morantron/tmux-fingers
+
+tap raine/workmux
+
+tap rcmdnk/file
+brew brew-file

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # vi: ft=sh
 
-# Move packages from this machine's Brewfile into Brewfile.common.
+# Move packages from this machine's Brewfile into the shared Brewfile.
 #
 # brew-file rebuilds the machine Brewfile from what is installed and drops
 # anything an included file already lists, so promoting is just "append to
-# Brewfile.common and re-init" -- the machine file loses the line by itself.
+# the shared Brewfile and re-init" -- the machine file loses the line by itself.
 
 set -euo pipefail
 
@@ -19,7 +19,7 @@ fi
 
 # get_files lists the main (machine) Brewfile first, then the included ones.
 machine=$(brew file get_files | head -1)
-common=${machine%/*}/Brewfile.common
+common=${machine%/*}/Brewfile
 
 promoted=()
 for pkg in "$@"; do

@@ -2,9 +2,14 @@
 # Variables
 #
 
+export XDG_CONFIG_HOME=$HOME/.config
+export XDG_DATA_HOME=$HOME/.local/share
+export XDG_STATE_HOME=$HOME/.local/state
+export XDG_CACHE_HOME=$HOME/.cache
+
 export EDITOR=nvim
 export HOMEBREW_BREWFILE_ON_REQUEST=1
-export ZPFX=${ZPFX:-${XDG_DATA_HOME:-$HOME/.local/share}/zinit/polaris}
+export ZPFX=${ZPFX:-$XDG_DATA_HOME/zinit/polaris}
 export FZF_DEFAULT_OPTS="
   --highlight-line
   --info=inline-right
@@ -38,7 +43,7 @@ export FZF_DEFAULT_OPTS="
 #   set      source the cache, creating it first if absent
 #   update   regenerate it
 zsh_brew_env() {
-  local cache=${XDG_CACHE_HOME:-$HOME/.cache}/zsh/brewenv.zsh
+  local cache=$XDG_CACHE_HOME/zsh/brewenv.zsh
 
   case $1 in
     set)

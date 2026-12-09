@@ -5,7 +5,7 @@
 #
 
 # zinit home 
-ZINIT_HOME="${XDG_DATA_HOME:-${HOME}/.local/share}/zinit/zinit.git"
+ZINIT_HOME="$XDG_DATA_HOME/zinit/zinit.git"
 [ ! -d $ZINIT_HOME ] && mkdir -p "$(dirname $ZINIT_HOME)"
 
 # zinit only prepends $ZPFX/bin if it already exists. $ZPFX comes from .zshenv.
@@ -115,7 +115,7 @@ zinit wait"0c" lucid from"gh-r" as"null" \
 
 # Load zsh-autosuggestions after all tools
 zinit wait"0c" lucid light-mode for \
-  atload'[[ $FAST_WORK_DIR/current_theme.zsh -nt ${XDG_CONFIG_HOME:-$HOME/.config}/fsh/tokyonight.ini ]] || fast-theme -q XDG:tokyonight' \
+  atload'[[ $FAST_WORK_DIR/current_theme.zsh -nt $XDG_CONFIG_HOME/fsh/tokyonight.ini ]] || fast-theme -q XDG:tokyonight' \
     zdharma-continuum/fast-syntax-highlighting \
   atload"_zsh_autosuggest_start" \
     zsh-users/zsh-autosuggestions
@@ -124,4 +124,4 @@ zinit wait"0c" lucid light-mode for \
 # My ZSH configuration.
 # Always keep last as it overrioes some of the zinit plugin configurations
 #
-zinit wait"0c" lucid light-mode for %${XDG_CONFIG_HOME:-$HOME/.config}/zsh
+zinit wait"0c" lucid light-mode for %$XDG_CONFIG_HOME/zsh

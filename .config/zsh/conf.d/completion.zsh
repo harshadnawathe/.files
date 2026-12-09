@@ -10,4 +10,4 @@ zstyle ':completion:*' matcher-list 'm:{[:lower:][:upper:]}={[:upper:][:lower:]}
 
 # Caches the slower generators; carapace shells out per command.
 zstyle ':completion:*' use-cache on
-zstyle ':completion:*' cache-path ${XDG_CACHE_HOME:-$HOME/.cache}/zsh/compcache
+zstyle ':completion:*' cache-path $XDG_CACHE_HOME/zsh/compcache

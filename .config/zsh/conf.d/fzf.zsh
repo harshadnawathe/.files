@@ -1,5 +1,5 @@
 # File picker (^T, bound in keybindings.zsh): search by name, ctrl-w switches to searching contents with rg.
-# --tmux stays out of FZF_DEFAULT_OPTS: obsidian_notes already runs in a popup.
+# --tmux stays out of FZF_DEFAULT_OPTS: fzf also runs inside tmux popups, which must not nest one.
 
 () {
   local search_command='fd --hidden --color=always'

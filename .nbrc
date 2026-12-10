@@ -1,0 +1,3 @@
+# nb config, linked from ~/.files by stow. https://xwmx.github.io/nb
+export EDITOR="nvim"
+export NB_AUTO_SYNC=0

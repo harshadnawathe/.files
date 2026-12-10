@@ -5,6 +5,7 @@ main ./Brewfile.$HOSTNAME
 # tap repositories and their packages
 
 tap homebrew/core
+brew bash
 brew bat
 brew btop
 brew clang-format

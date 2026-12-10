@@ -1,0 +1,44 @@
+# Television channel for nb notes, todos, bookmarks and snippets
+# https://xwmx.github.io/nb
+# Lines are nb's "[id] title"; every command gets the bare id.
+
+[metadata]
+name = "nb"
+description = "Notes, todos, bookmarks and snippets in nb"
+requirements = ["nb", "nb-view", "rg"]
+
+[source]
+# Ctrl+S cycles the views.
+command = [
+  { name = "All",       run = "nb-view all" },
+  { name = "Todos",     run = "nb-view todos" },
+  { name = "Bookmarks", run = "nb-view bookmarks" },
+  { name = "Snippets",  run = "nb-view snippets" },
+  { name = "Inbox",     run = "nb-view inbox" },
+]
+no_sort = true
+frecency = false
+output = "{split:]:0|split:[:1}"
+
+[preview]
+command = "nb show '{split:]:0|split:[:1}' --print </dev/null"
+
+[keybindings]
+enter = "actions:open"
+ctrl-d = ["actions:done", "reload_source"]
+ctrl-x = ["actions:delete", "reload_source"]
+
+[actions.open]
+description = "Open a bookmark in the browser, anything else in nvim"
+command = "id='{split:]:0|split:[:1}'; case $(nb show $id --filename </dev/null) in *.bookmark.md) nb open $id ;; *) nb edit $id ;; esac"
+mode = "execute"
+
+[actions.done]
+description = "Mark a todo done"
+command = "nb do '{split:]:0|split:[:1}' </dev/null >/dev/null 2>&1"
+mode = "fork"
+
+[actions.delete]
+description = "Delete the item (nb asks first)"
+command = "nb delete '{split:]:0|split:[:1}'"
+mode = "execute"

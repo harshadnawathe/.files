@@ -60,5 +60,6 @@ tags
 # television: channels come from `tv update-channels`; track only edited ones.
 /.config/television/cable/*
 !/.config/television/cable/cheat-sh.toml
+!/.config/television/cable/nb.toml
 !/.config/television/cable/sesh.toml
 !/.config/television/cable/tldr.toml

@@ -1,0 +1,40 @@
+#!/bin/bash
+# vi: ft=sh
+# Lists nb items for the tv nb channel, one "[id] title" line each.
+#
+# Usage: nb-view all|todos|bookmarks|snippets|inbox
+#
+#   snippets  every file that is not markdown
+#   inbox     plain notes with no #tag
+
+# nb reads a piped stdin as note content; tv gives it none.
+exec </dev/null
+
+list() {
+  case $1 in
+    all) nb list --no-color; return ;;
+    todos) nb todos open --no-color 2>/dev/null; return ;;
+    bookmarks) nb list --type bookmark --no-color; return ;;
+  esac
+
+  cd "$(nb notebooks current --path)" || return
+  case $1 in
+    snippets) files=$(rg --files -g '!*.md' 2>/dev/null) ;;
+    inbox) files=$(rg --files-without-match -g '*.md' -g '!*.todo.md' -g '!*.bookmark.md' '#[[:alnum:]_/-]' 2>/dev/null) ;;
+    *) echo "usage: nb-view all|todos|bookmarks|snippets|inbox" >&2; return 2 ;;
+  esac
+  [ -n "$files" ] || return 0
+
+  # Map filenames to ids, then keep those ids' lines from the titled listing.
+  nb list --no-color --no-indicator --filenames |
+    awk -v files="$files" '
+      BEGIN { n = split(files, f, "\n"); for (i = 1; i <= n; i++) want[f[i]] = 1 }
+      { id = $1; sub(/^\[[0-9]+\] /, ""); if ($0 in want) print id }' |
+    awk 'NR == FNR { keep[$1] = 1; next } $1 in keep' - <(nb list --no-color)
+}
+
+# Keep item lines only: nb also prints hints such as "0 items." or
+# "No open todos found.". Drop the emoji variation selector, which tv
+# cannot draw.
+list "$1" | grep '^\[' | sed $'s/\xef\xb8\x8f//g'
+exit "${PIPESTATUS[0]}"

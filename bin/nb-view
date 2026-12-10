@@ -20,16 +20,21 @@ list() {
   cd "$(nb notebooks current --path)" || return
   case $1 in
     snippets) files=$(rg --files -g '!*.md' 2>/dev/null) ;;
-    inbox) files=$(rg --files-without-match -g '*.md' -g '!*.todo.md' -g '!*.bookmark.md' '#[[:alnum:]_/-]' 2>/dev/null) ;;
+    # A tag starts a line or follows a space, so URL anchors do not count.
+    # Pinned notes (listed in .pindex) count as filed.
+    inbox) files=$(rg --files-without-match -g '*.md' -g '!*.todo.md' -g '!*.bookmark.md' '(^|\s)#[[:alnum:]_/-]' 2>/dev/null |
+      grep -vxF -f <(cat .pindex 2>/dev/null; echo /) ) ;;
     *) echo "usage: nb-view all|todos|bookmarks|snippets|inbox" >&2; return 2 ;;
   esac
   [ -n "$files" ] || return 0
 
   # Map filenames to ids, then keep those ids' lines from the titled listing.
+  # files goes through the environment: macOS awk rejects newlines in -v.
+  # nb pads ids, so "[9]  name" has two spaces.
   nb list --no-color --no-indicator --filenames |
-    awk -v files="$files" '
-      BEGIN { n = split(files, f, "\n"); for (i = 1; i <= n; i++) want[f[i]] = 1 }
-      { id = $1; sub(/^\[[0-9]+\] /, ""); if ($0 in want) print id }' |
+    files="$files" awk '
+      BEGIN { n = split(ENVIRON["files"], f, "\n"); for (i = 1; i <= n; i++) want[f[i]] = 1 }
+      { id = $1; sub(/^\[[0-9]+\] +/, ""); if ($0 in want) print id }' |
     awk 'NR == FNR { keep[$1] = 1; next } $1 in keep' - <(nb list --no-color)
 }
 

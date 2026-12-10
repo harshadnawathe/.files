@@ -22,7 +22,8 @@ function M.save(lines, name, ext)
 end
 
 function M.note(text)
-  nb({ "add", text })
+  -- --content: nb reads a lone argument such as "v1.2" as a filename.
+  nb({ "add", "--content", text })
 end
 
 -- Asks for a name (blank: a timestamp), then saves the lines as a snippet.

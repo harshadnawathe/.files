@@ -14,6 +14,6 @@ shift
 
 tmux has-session -t "=$name" 2>/dev/null ||
   tmux new-session -d -s "$name" -c "$PWD" "$@"
-tmux set -t "=$name" status off
-tmux set -t "=$name" detach-on-destroy on
+tmux set -t "=$name:" status off
+tmux set -t "=$name:" detach-on-destroy on
 TMUX= exec tmux attach -t "=$name"

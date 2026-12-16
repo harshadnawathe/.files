@@ -1,7 +1,4 @@
 
-# Main file
-main ./Brewfile.$HOSTNAME
-
 # tap repositories and their packages
 
 tap homebrew/core
@@ -66,3 +63,6 @@ tap raine/workmux
 
 tap rcmdnk/file
 brew brew-file
+
+# Main file
+main ./Brewfile.$HOSTNAME

@@ -86,6 +86,7 @@ symbol = '󰅟 '
 format = '[$symbol](fg:warn)[$project](fg:warn)  '
 
 [azure]
+disabled = false
 symbol = '󰅟 '
 format = '[$symbol](fg:warn)[$subscription](fg:warn)  '
 

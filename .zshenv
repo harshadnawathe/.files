@@ -83,6 +83,7 @@ zsh_set_path() {
     $HOME/bin \
     $HOME/go/bin \
     $HOME/.local/bin \
+    $HOME/.rd/bin \
     $ZPFX/bin \
     "$HOME/Library/Application Support/JetBrains/Toolbox/scripts"
   do

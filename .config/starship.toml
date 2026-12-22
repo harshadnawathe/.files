@@ -73,7 +73,6 @@ format = '[󰆧 ](fg:warn)[$name](fg:warn)  '
 
 # Disabled by default upstream.
 [kubernetes]
-disabled = false
 symbol = '󱃾 '
 format = '[$symbol](fg:warn)[$context](fg:warn)[(:$namespace)](fg:dim)  '
 

@@ -90,8 +90,9 @@ zsh_set_path() {
     [[ -d $dir ]] && dirs+=($dir)
   done
 
-  # add mise shims for non-interactive
-  if [[ ! -o interactive ]]; then
+  # add mise shims for non-interactive, and for `zsh -i -c` (how Zed and other
+  # editors read PATH), which exits before the prompt where mise activates
+  if [[ ! -o interactive || -n $ZSH_EXECUTION_STRING ]]; then
     local shims=$HOME/.local/share/mise/shims
     [[ -d $shims ]] && dirs=($shims $dirs)
   fi

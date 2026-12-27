@@ -1,6 +1,6 @@
 [tools]
 node = "22"
-rust = "1.93"
+rust = { version = "1.93", components = "rust-analyzer" }
 java = "25"
 python = "3.14"
 gradle = "9"
@@ -8,6 +8,7 @@ ruby = "3"
 usage = "latest"
 maven = "3.9.3"
 go = "1.25"
+"npm:httpyac" = "latest"
 
 [settings]
 idiomatic_version_file_enable_tools = ["go", "python"]

@@ -152,6 +152,19 @@ else
   echo "seeded; launch Rectangle and accept the import prompt"
 fi
 
+#
+# 8. Zed font
+#
+# Zed's settings are stowed, but the font they name has to be built from the
+# Monaspace cask. Not fatal: Zed falls back to another font without it.
+step "Zed font"
+if [ -d /Applications/Zed.app ]; then
+  "$DOTFILES/bin/zed-monaspace" --font-only \
+    || warn "could not set up Zed's font; run zed-monaspace --font-only later"
+else
+  echo "Zed is not installed; skipping"
+fi
+
 step "Done"
 cat <<'EOF'
 Next:

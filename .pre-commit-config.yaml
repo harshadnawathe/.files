@@ -5,6 +5,7 @@ repos:
       - id: check-yaml
       - id: check-toml
       - id: check-json
+        exclude: ^\.config/zed/ # JSON with comments
       - id: check-xml
       - id: check-added-large-files
       - id: detect-private-key

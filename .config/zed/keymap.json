@@ -1,0 +1,242 @@
+// Zed keymap, mirroring my LazyVim setup. Leader is space.
+// Later entries win over earlier ones and over Zed's defaults.
+[
+  // ── Leader keys that work anywhere, including panels and empty windows ──
+  {
+    "context": "((vim_mode == normal || vim_mode == visual) && !menu) || (!Editor && !Terminal)",
+    "bindings": {
+      // Zed binds "space f" itself; unset it so "space f f" fires instantly
+      "space f": null,
+
+      // Find
+      "space space": "file_finder::Toggle",
+      "space f f": "file_finder::Toggle",
+      "space f r": "file_finder::Toggle", // lists recent files first
+      "space f b": "tab_switcher::ToggleAll",
+      "space ,": "tab_switcher::ToggleAll",
+      "space f p": ["projects::OpenRecent", { "create_new_window": false }],
+      "space f n": "workspace::NewFile",
+      "space f t": "terminal_panel::Toggle",
+      "ctrl-/": "terminal_panel::Toggle",
+
+      // Explorer
+      "space e": "project_panel::ToggleFocus",
+      "space f e": "project_panel::ToggleFocus",
+
+      // Search
+      "space /": "pane::DeploySearch",
+      "space s g": "pane::DeploySearch",
+      "space s r": ["pane::DeploySearch", { "replace_enabled": true }],
+      "space s shift-s": "project_symbols::Toggle",
+      "space s shift-c": "command_palette::Toggle",
+      "space s k": "zed::OpenKeymap",
+
+      // Buffers
+      "shift-h": "pane::ActivatePreviousItem",
+      "shift-l": "pane::ActivateNextItem",
+      "space b b": "pane::AlternateFile",
+      "space `": "pane::AlternateFile",
+      "space b d": "pane::CloseActiveItem",
+      "space b o": "pane::CloseOtherItems",
+      "space b l": "pane::CloseItemsToTheLeft",
+      "space b r": "pane::CloseItemsToTheRight",
+      "space b p": "pane::TogglePinTab",
+
+      // Windows
+      "ctrl-h": "workspace::ActivatePaneLeft",
+      "ctrl-j": "workspace::ActivatePaneDown",
+      "ctrl-k": "workspace::ActivatePaneUp",
+      "ctrl-l": "workspace::ActivatePaneRight",
+      "alt-up": "vim::ResizePaneUp",
+      "alt-down": "vim::ResizePaneDown",
+      "alt-left": "vim::ResizePaneLeft",
+      "alt-right": "vim::ResizePaneRight",
+      "space -": "pane::SplitDown",
+      "space |": "pane::SplitRight",
+      "space w d": "pane::CloseAllItems",
+      "space w m": "workspace::ToggleZoom",
+      "space u z": "workspace::ToggleCenteredLayout",
+      "space u p": "settings_profile_selector::Toggle",
+      "space q q": "workspace::CloseWindow",
+
+      // Diagnostics
+      "space x x": "diagnostics::Deploy",
+      "space x shift-x": "diagnostics::DeployCurrentFile",
+
+      // Git
+      "space g g": ["task::Spawn", { "task_name": "lazygit", "reveal_target": "center" }],
+      "space g s": "git_panel::ToggleFocus",
+      "space g d": "git::Diff",
+      "space g l": "git_graph::Open",
+
+      // Agent
+      "space a a": "agent::ToggleFocus",
+      "space a c": ["agent::NewExternalAgentThread", { "agent": "claude-acp" }],
+      "space a t": "agent::NewTerminalThread",
+      "space a d": "agent::OpenAgentDiff",
+
+      // Debug
+      "space d c": "debugger::Continue",
+      "space d s": "debugger::Start",
+      "space d i": "debugger::StepInto",
+      "space d o": "debugger::StepOut",
+      "space d shift-o": "debugger::StepOver",
+      "space d t": "debugger::Stop",
+      "space d u": "debug_panel::ToggleFocus",
+
+      // Tests and tasks
+      "space t l": "task::Rerun",
+      "space t t": "task::Spawn"
+    }
+  },
+
+  // ── Editor: normal and visual ──
+  {
+    "context": "Editor && (vim_mode == normal || vim_mode == visual) && !menu",
+    "bindings": {
+      // Code
+      "space c a": "editor::ToggleCodeActions",
+      "space c r": "editor::Rename",
+      "space c f": "editor::Format",
+      "space c d": "editor::Hover", // includes the diagnostic under the cursor
+      "space c o": "editor::OrganizeImports",
+      "space c s": "outline_panel::ToggleFocus",
+      "space s s": "outline::Toggle",
+      "space s b": "buffer_search::Deploy",
+
+      // Git
+      "space g b": "editor::BlameHover",
+      "space g f": "git::FileHistory",
+      "space g shift-b": "editor::OpenPermalinkToLine",
+      "space g shift-y": "editor::CopyPermalinkToLine",
+      "space g h s": "git::ToggleStaged",
+      "space g h r": "git::Restore",
+      "space g h p": "editor::ToggleSelectedDiffHunks",
+      "space g h b": "editor::BlameHover",
+
+      // Agent edits
+      "space a v": "agent::AddSelectionToThread",
+      "space a y": "agent::Keep",
+      "space a n": "agent::Reject",
+
+      // Debug and test
+      "space d b": "editor::ToggleBreakpoint",
+      "space t r": "editor::SpawnNearestTask",
+
+      // Toggles
+      "space u h": "editor::ToggleInlayHints",
+      "space u w": "editor::ToggleSoftWrap",
+      "space u l": "editor::ToggleLineNumbers",
+      "space u shift-l": "editor::ToggleRelativeLineNumbers",
+      "space u d": "editor::ToggleDiagnostics",
+
+      // Move lines
+      "alt-j": "editor::MoveLineDown",
+      "alt-k": "editor::MoveLineUp",
+
+      // Incremental selection
+      "alt-shift-k": "editor::SelectLargerSyntaxNode",
+      "alt-shift-j": "editor::SelectSmallerSyntaxNode",
+
+      "ctrl-s": "workspace::Save"
+    }
+  },
+
+  // ── REST client (.http files) ──
+  {
+    "context": "Editor && extension == http && vim_mode == normal && !menu",
+    "bindings": {
+      "space shift-r s": ["task::Spawn", { "task_name": "http: send request" }],
+      "space shift-r a": ["task::Spawn", { "task_name": "http: send all requests" }]
+    }
+  },
+
+  // ── Editor: normal only ──
+  {
+    "context": "Editor && vim_mode == normal && !menu",
+    "bindings": {
+      "+": "vim::Increment",
+      "-": "vim::Decrement",
+
+      // Helix-like moves
+      "g h": "vim::FirstNonWhitespace",
+      "g l": "vim::EndOfLine",
+
+      "g r": "editor::FindAllReferences",
+
+      "] h": "editor::GoToHunk",
+      "[ h": "editor::GoToPreviousHunk",
+      "] e": ["editor::GoToDiagnostic", { "severity": "error" }],
+      "[ e": ["editor::GoToPreviousDiagnostic", { "severity": "error" }],
+      "] w": ["editor::GoToDiagnostic", { "severity": "warning" }],
+      "[ w": ["editor::GoToPreviousDiagnostic", { "severity": "warning" }],
+
+      // Jump: type two characters (closest to flash.nvim)
+      "s": "vim::PushSneak",
+      "shift-s": "vim::PushSneakBackward",
+
+      // Surround (mini.surround)
+      "g s": null,
+      "g s a": "vim::PushAddSurrounds",
+      "g s d": "vim::PushDeleteSurrounds",
+      "g s r": "vim::PushChangeSurrounds"
+    }
+  },
+  {
+    "context": "Editor && vim_mode == visual && !menu",
+    "bindings": {
+      "g s": null,
+      "g s a": "vim::PushAddSurrounds"
+    }
+  },
+
+  // ── Editor: insert ──
+  {
+    "context": "Editor && vim_mode == insert",
+    "bindings": {
+      "alt-j": "editor::MoveLineDown",
+      "alt-k": "editor::MoveLineUp",
+      "ctrl-s": ["action::Sequence", ["vim::NormalBefore", "workspace::Save"]]
+    }
+  },
+
+  // Tab walks the completion menu, but jumps placeholders inside a snippet
+  {
+    "context": "Editor && showing_completions",
+    "bindings": {
+      "tab": "editor::ContextMenuNext",
+      "shift-tab": "editor::ContextMenuPrevious"
+    }
+  },
+  {
+    "context": "Editor && in_snippet && has_next_tabstop && showing_completions",
+    "bindings": {
+      "tab": "editor::NextSnippetTabstop"
+    }
+  },
+  {
+    "context": "Editor && in_snippet && has_previous_tabstop && showing_completions",
+    "bindings": {
+      "shift-tab": "editor::PreviousSnippetTabstop"
+    }
+  },
+
+  // ── Terminal ── (ctrl-h/j/k/l stay with the shell)
+  {
+    "context": "Terminal",
+    "bindings": {
+      "ctrl-/": "terminal_panel::Toggle"
+    }
+  },
+
+  // ── File explorer ──
+  {
+    "context": "ProjectPanel && not_editing",
+    "bindings": {
+      "a": "project_panel::NewFile",
+      "shift-a": "project_panel::NewDirectory",
+      "r": "project_panel::Rename",
+      "d": "project_panel::Trash"
+    }
+  }
+]

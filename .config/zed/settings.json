@@ -1,0 +1,157 @@
+// Zed settings
+//
+// For information on how to configure Zed, see the Zed
+// documentation: https://zed.dev/docs/configuring-zed
+//
+// To see all of Zed's default settings without changing your
+// custom settings, run `zed: open default settings` from the
+// command palette (cmd-shift-p / ctrl-shift-p)
+{
+  "telemetry": {
+    "diagnostics": true,
+    "metrics": false,
+    "anthropic_retention": false
+  },
+  "vim_mode": true,
+  "agent_servers": {
+    "claude-acp": {
+      "type": "registry"
+    }
+  },
+  "ui_font_size": 16,
+  "buffer_font_size": 15,
+  "buffer_font_family": "Zed Mona",
+  "buffer_font_fallbacks": ["Symbols Nerd Font Mono"],
+  "buffer_font_features": {
+    "calt": true,
+    "liga": true,
+    "ss01": true,
+    "ss02": true,
+    "ss03": true,
+    "ss09": true
+  },
+  "terminal": {
+    "font_family": "Zed Mona",
+    "font_fallbacks": ["Symbols Nerd Font Mono"]
+  },
+  "auto_install_extensions": {
+    "tokyo-night": true,
+    "sql": true,
+    "terraform": true,
+    "http": true,
+    "java": true,
+    "dockerfile": true, // also covers Docker Compose
+    "helm": true,
+    "toml": true,
+    "lua": true,
+    "git-firefly": true
+  },
+  // Format on demand with <leader>cf, as in Neovim
+  "format_on_save": "off",
+  "inlay_hints": {
+    "enabled": true
+  },
+  "relative_line_numbers": "enabled",
+  "vertical_scroll_margin": 4,
+  "use_smartcase_search": true,
+  // Monaspace's own line height plus Ghostty's 8%
+  "buffer_line_height": { "custom": 1.35 },
+  // Switch with <leader>up. Applies to every open file until switched back.
+  "profiles": {
+    "Presenting": {
+      "settings": {
+        "relative_line_numbers": "disabled",
+        "buffer_font_size": 18
+      }
+    }
+  },
+  // Only under charts/ or helm/, so other tools' templates/*.yaml stay YAML
+  "file_types": {
+    "Helm": [
+      "**/charts/**/templates/**/*.yaml",
+      "**/charts/**/templates/**/*.yml",
+      "**/helm/**/templates/**/*.yaml",
+      "**/helm/**/templates/**/*.yml"
+    ]
+  },
+  "lsp": {
+    "gopls": {
+      "initialization_options": { "gofumpt": true }
+    },
+    "jdtls": {
+      "settings": {
+        // Runs the language server itself; projects can use an older JDK
+        "java_home": "~/.local/share/mise/installs/java/25"
+      }
+    }
+  },
+  "languages": {
+    // Zed turns format on save on for these two
+    "Go": { "format_on_save": "off" },
+    "Rust": { "format_on_save": "off" },
+    // Formatter is "auto": Prettier if the project configures it, else vtsls
+    "TypeScript": {
+      "code_actions_on_format": { "source.fixAll.eslint": true }
+    },
+    "TSX": {
+      "code_actions_on_format": { "source.fixAll.eslint": true }
+    },
+    "JavaScript": {
+      "code_actions_on_format": { "source.fixAll.eslint": true }
+    },
+    // Dialect comes from the project's .sqlfluff, else ~/.config/sqlfluff
+    "SQL": {
+      "formatter": {
+        "external": {
+          "command": "sqlfluff",
+          "arguments": ["format", "--stdin-filename", "{buffer_path}", "-"]
+        }
+      }
+    },
+    "Shell Script": {
+      "formatter": {
+        "external": {
+          "command": "shfmt",
+          "arguments": ["-filename", "{buffer_path}", "-"]
+        }
+      }
+    }
+    // Python needs nothing: basedpyright and ruff are Zed's defaults
+  },
+  "theme": {
+    "mode": "dark",
+    "light": "Tokyo Night Light",
+    "dark": "Tokyo Night"
+  },
+  // Managed by ~/bin/zed-monaspace: in the Zed Mona font, italic is Radon and
+  // weight 200 is Krypton, so these styles pick the font.
+  "theme_overrides": {
+    "Tokyo Night": {
+      "syntax": {
+        "comment": { "font_style": "italic" },
+        "comment.doc": { "font_style": "italic" },
+        "comment.documentation": { "font_style": "italic" },
+        "hint": { "font_weight": 200 }
+      }
+    },
+    "Tokyo Night Light": {
+      "syntax": {
+        "comment": {
+          "font_style": "italic"
+        },
+        "comment.doc": {
+          "font_style": "italic"
+        },
+        "comment.documentation": {
+          "font_style": "italic"
+        },
+        "hint": {
+          "font_weight": 200
+        }
+      }
+    }
+  },
+  "which_key": {
+    "enabled": true
+  }
+}

@@ -1,0 +1,339 @@
+#!/usr/bin/env python3
+"""Set up Monaspace in Zed, with separate fonts for comments and inlay hints.
+
+Zed can't assign a font to a kind of text, only an italic style or a weight. So
+this builds one family, "Zed Mona", whose styles come from different Monaspace
+fonts, then points Zed's settings at it:
+
+  upright      code            (--code, default Neon)
+  italic       comments        (--comments, default Radon)
+  weight 200   inlay hints     (--hints, default Krypton)
+
+Rerun with --font-only after Monaspace updates, or on a new machine that already
+has the settings. Font choices aren't remembered: pass the same flags again, or
+change DEFAULTS.
+"""
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+DEFAULTS = {"code": "Neon", "comments": "Radon", "hints": "Krypton"}
+VARIANTS = ("Argon", "Krypton", "Neon", "Radon", "Xenon")
+WEIGHTS = ("Light", "Regular", "Medium", "SemiBold", "Bold")
+LIGATURES = ("calt", "liga", "ss01", "ss02", "ss03", "ss09")
+
+FAMILY = "Zed Mona"
+FILE = FAMILY.replace(" ", "")
+FONTS = Path.home() / "Library/Fonts"
+CASK = "font-monaspace"
+
+
+def xdg(var, default):
+    return Path(os.environ.get(var) or Path.home() / default)
+
+
+VENV = xdg("XDG_CACHE_HOME", ".cache") / "zed-monaspace/venv"
+BACKUPS = xdg("XDG_STATE_HOME", ".local/state") / "zed-monaspace"
+SETTINGS = xdg("XDG_CONFIG_HOME", ".config") / "zed/settings.json"
+
+
+# ── Font ────────────────────────────────────────────────────────────────────
+
+
+def source_path(variant, style):
+    return FONTS / f"Monaspace{variant}-{style}.otf"
+
+
+def ensure_monaspace(variants):
+    def missing():
+        return [v for v in variants if not source_path(v, "Regular").exists()]
+
+    if not missing():
+        return
+    print(f"Monaspace {', '.join(missing())} not found in {FONTS}.")
+    command = ["brew", "install", "--cask", CASK]
+    if (
+        not sys.stdin.isatty()
+        or input(f"Run `{' '.join(command)}`? [y/N] ").lower() != "y"
+    ):
+        sys.exit(f"Install it first: {' '.join(command)}")
+    subprocess.run(command, check=True)
+    if missing():
+        sys.exit("Monaspace is still missing after the install.")
+
+
+def ensure_fonttools():
+    """Rerun this script inside a private venv that has fontTools."""
+    python = VENV / "bin/python"
+    if Path(sys.prefix).resolve() == VENV.resolve():
+        return
+    ready = (
+        python.exists()
+        and not subprocess.run(
+            [python, "-c", "import fontTools"], check=False, capture_output=True
+        ).returncode
+    )
+    if not ready:
+        print("Installing fontTools (first run only)")
+        subprocess.run([sys.executable, "-m", "venv", "--clear", VENV], check=True)
+        pip = [python, "-m", "pip", "install", "--quiet", "--disable-pip-version-check"]
+        subprocess.run([*pip, "fonttools"], check=True)
+    os.execv(python, [str(python), *sys.argv])
+
+
+def build_font(code, comments, hints):
+    from fontTools.ttLib import TTFont
+
+    def load(variant, style):
+        return TTFont(source_path(variant, style))
+
+    def install(font, variant, style):
+        for record in font["name"].names:
+            text = record.toUnicode().replace(f"Monaspace {variant}", FAMILY)
+            record.string = text.replace(f"Monaspace{variant}", FILE)
+        cff = font["CFF "].cff
+        cff.fontNames = [f"{FILE}-{style}"]
+        top = cff.topDictIndex[0]
+        top.FullName = f"{FAMILY} {style}"
+        top.FamilyName = FAMILY
+        out = FONTS / f"{FILE}-{style}.otf"
+        tmp = out.with_suffix(".tmp")
+        font.save(tmp)
+        tmp.replace(out)
+
+    # Weight and italic flags are already right; only the names change.
+    for weight in WEIGHTS:
+        italic = "Italic" if weight == "Regular" else f"{weight}Italic"
+        install(load(code, weight), code, weight)
+        install(load(comments, italic), comments, italic)
+
+    # The hint font takes the place of the code font's ExtraLight (weight 200).
+    font, slot = load(hints, "Regular"), load(code, "ExtraLight")
+    font["name"] = slot["name"]
+    font["OS/2"].usWeightClass = slot["OS/2"].usWeightClass
+    font["OS/2"].fsSelection = slot["OS/2"].fsSelection
+    font["CFF "].cff.topDictIndex[0].Weight = "ExtraLight"
+    install(font, code, "ExtraLight")
+
+    print(f"Built {FAMILY}: {code} code, {comments} comments, {hints} hints")
+
+
+def registered():
+    script = (
+        "ObjC.import('AppKit');"
+        "ObjC.deepUnwrap($.NSFontManager.sharedFontManager.availableFontFamilies)"
+        f".includes({json.dumps(FAMILY)})"
+    )
+    result = subprocess.run(
+        ["osascript", "-l", "JavaScript", "-e", script],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    return result.stdout.strip() == "true"
+
+
+def verify_font(timeout=30):
+    deadline = time.monotonic() + timeout
+    while not registered():
+        if time.monotonic() > deadline:
+            sys.exit(
+                f"macOS hasn't registered {FAMILY}. The font service may be stuck:\n"
+                "  killall fontd\n"
+                "then wait a minute and check Font Book."
+            )
+        time.sleep(2)
+    print(f"macOS has registered {FAMILY}")
+
+
+# ── Settings ────────────────────────────────────────────────────────────────
+
+
+class Jsonc:
+    """Edits single values in JSON with comments, leaving all other text alone."""
+
+    SKIP = re.compile(r"(?:\s+|//[^\n]*|/\*.*?\*/)*", re.DOTALL)
+    STRING = re.compile(r'"(?:[^"\\]|\\.)*"')
+    SCALAR = re.compile(r"[^\s,\]}/]+")
+
+    def __init__(self, text):
+        self.text = text
+        self.root = self.skip(0)
+        if self.text[self.root : self.root + 1] != "{":
+            raise ValueError("expected a JSON object")
+        if self.skip(self.value_end(self.root)) != len(text):
+            raise ValueError("unexpected text after the JSON object")
+
+    def skip(self, i):
+        return self.SKIP.match(self.text, i).end()
+
+    def value_end(self, i):
+        c = self.text[i : i + 1]
+        if c == "{":
+            return self.members(i)[1] + 1
+        if c == "[":
+            i = self.skip(i + 1)
+            while self.text[i : i + 1] != "]":
+                i = self.skip(self.value_end(i))
+                if self.text[i : i + 1] == ",":
+                    i = self.skip(i + 1)
+                elif self.text[i : i + 1] != "]":
+                    raise ValueError(f"expected , or ] at offset {i}")
+            return i + 1
+        match = (self.STRING if c == '"' else self.SCALAR).match(self.text, i)
+        if not match:
+            raise ValueError(f"expected a value at offset {i}")
+        return match.end()
+
+    def members(self, start):
+        """Return {key: (value start, value end)} and the offset of the }."""
+        found = {}
+        i = self.skip(start + 1)
+        while self.text[i : i + 1] != "}":
+            key = self.STRING.match(self.text, i)
+            if not key:
+                raise ValueError(f"expected a key at offset {i}")
+            i = self.skip(key.end())
+            if self.text[i : i + 1] != ":":
+                raise ValueError(f"expected : at offset {i}")
+            value = self.skip(i + 1)
+            end = self.value_end(value)
+            found[json.loads(key.group())] = (value, end)
+            i = self.skip(end)
+            if self.text[i : i + 1] == ",":
+                i = self.skip(i + 1)
+            elif self.text[i : i + 1] != "}":
+                raise ValueError(f"expected , or }} at offset {i}")
+        return found, i
+
+    def find(self, path):
+        """Return the deepest object on path, and the keys left to resolve."""
+        start = self.root
+        for depth, key in enumerate(path):
+            found, _ = self.members(start)
+            if key not in found:
+                return start, path[depth:], None
+            span = found[key]
+            if depth == len(path) - 1:
+                return start, [], span
+            if self.text[span[0]] != "{":
+                raise ValueError(f"{'.'.join(path[: depth + 1])} is not an object")
+            start = span[0]
+
+    def get(self, *path):
+        """Return a scalar, None if absent, or {} for any object or array."""
+        _, _, span = self.find(path)
+        if span is None:
+            return None
+        raw = self.text[span[0] : span[1]]
+        return {} if raw[0] in "{[" else json.loads(raw)
+
+    def set(self, path, value):
+        start, rest, span = self.find(path)
+        if span:
+            self.text = self.text[: span[0]] + json.dumps(value) + self.text[span[1] :]
+            return
+        for key in reversed(rest[1:]):
+            value = {key: value}
+        found, close = self.members(start)
+        line = self.text[self.text.rfind("\n", 0, start) + 1 : start]
+        outer = line[: len(line) - len(line.lstrip())]
+        body = json.dumps(value, indent=2, ensure_ascii=False)
+        body = body.replace("\n", f"\n{outer}  ")
+        entry = f"\n{outer}  {json.dumps(rest[0])}: {body}"
+        if found:
+            end = max(e for _, e in found.values())
+            comma = self.skip(end)
+            if self.text[comma] == ",":
+                end = comma + 1
+                entry += ","
+            else:
+                entry = "," + entry
+            tail = "" if "\n" in self.text[end:close] else f"\n{outer}"
+            self.text = self.text[:end] + entry + tail + self.text[end:]
+        else:
+            at = start + 1
+            self.text = self.text[:at] + f"{entry}\n{outer}" + self.text[close:]
+
+
+def theme_names(doc):
+    theme = doc.get("theme")
+    if isinstance(theme, str):
+        return [theme]
+    if theme is None:
+        return []
+    names = [doc.get("theme", mode) for mode in ("light", "dark")]
+    return list(dict.fromkeys(name for name in names if name))
+
+
+def update_settings(path):
+    path = path.resolve()  # write through a dotfiles symlink
+    old = path.read_text() if path.exists() else "{}\n"
+    doc = Jsonc(old)
+
+    changes = {("buffer_font_family",): FAMILY, ("terminal", "font_family"): FAMILY}
+    for feature in LIGATURES:  # keep any the user has already set
+        if doc.get("buffer_font_features", feature) is None:
+            changes["buffer_font_features", feature] = True
+    themes = theme_names(doc)
+    for theme in themes:
+        syntax = ("theme_overrides", theme, "syntax")
+        for name in ("comment", "comment.doc", "comment.documentation"):
+            changes[(*syntax, name, "font_style")] = "italic"
+        changes[(*syntax, "hint", "font_weight")] = 200
+
+    for keys, value in changes.items():
+        if doc.get(*keys) != value:
+            doc.set(keys, value)
+    Jsonc(doc.text)  # still parses
+
+    if not themes:
+        print("No theme set in Zed, so comment and hint styles were skipped.")
+    if doc.text == old:
+        print(f"{path} is already up to date")
+        return
+    if path.exists():
+        BACKUPS.mkdir(parents=True, exist_ok=True)
+        backup = BACKUPS / f"settings-{time.strftime('%Y%m%d-%H%M%S')}.json"
+        shutil.copy2(path, backup)
+        print(f"Backed up settings to {backup}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(doc.text)
+    print(f"Updated {path}" + (f" for {', '.join(themes)}" if themes else ""))
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    for name, default in DEFAULTS.items():
+        parser.add_argument(
+            f"--{name}", type=str.capitalize, choices=VARIANTS, default=default
+        )
+    parser.add_argument(
+        "--font-only", action="store_true", help="build the font, leave settings alone"
+    )
+    parser.add_argument("--settings", type=Path, default=SETTINGS, metavar="PATH")
+    args = parser.parse_args()
+
+    ensure_monaspace({args.code, args.comments, args.hints})
+    ensure_fonttools()
+    build_font(args.code, args.comments, args.hints)
+    verify_font()
+    if not args.font_only:
+        try:
+            update_settings(args.settings)
+        except ValueError as error:
+            sys.exit(f"Can't edit {args.settings}: {error}")
+    print("Restart Zed to load the font.")
+
+
+if __name__ == "__main__":
+    main()

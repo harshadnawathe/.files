@@ -16,9 +16,10 @@ sh -c "$(curl -fsSL https://raw.githubusercontent.com/harshadnawathe/.files/mast
 
 `bootstrap.sh` installs the Xcode Command Line Tools and Homebrew, clones this
 repo to `~/.files` (or fast-forwards it), creates real `~/.config`,
-`~/.local` and `~/.cache` directories, runs `stow`, runs `brew file install`
-and seeds Rectangle. Then open Ghostty (the first zsh start installs zinit and
-its plugins) and run `mise install`.
+`~/.local` and `~/.cache` directories, runs `stow`, runs `brew file install`,
+seeds Rectangle and, if Zed is installed, builds its font with
+`zed-monaspace`. Then open Ghostty (the first zsh start installs zinit and its
+plugins) and run `mise install`.
 
 Real directories matter: if `~/.config` does not exist, stow links the whole
 directory to the repo and every app's state, tokens included, ends up inside

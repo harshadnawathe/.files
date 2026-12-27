@@ -1,0 +1,3 @@
+# Default for files with no project .sqlfluff. A project config overrides this.
+[sqlfluff]
+dialect = postgres

@@ -4,6 +4,10 @@
 tap homebrew/core
 brew bdw-gc
 brew poppler
+brew ruff
+brew shellcheck
+brew shfmt
+brew sqlfluff
 
 tap homebrew/cask
 cask claude

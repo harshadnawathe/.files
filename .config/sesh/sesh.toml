@@ -11,6 +11,9 @@ sort_order = [
     "config",
 ]
 
+[frecency]
+list_command = "zoxide query --list --score"
+
 [default_session]
 preview_command = "eza -T -L1 --icons=always --color=always {}"
 
